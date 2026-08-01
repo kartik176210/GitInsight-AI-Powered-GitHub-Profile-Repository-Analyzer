@@ -1,0 +1,59 @@
+/* =========================================================
+   GitInsight — Animation layer
+   Scroll-reveal, card entrance, floating drift, ring fill.
+   Motion inspired only by: sticky scroll, parallax, mouse
+   movement, scroll storytelling, floating cards (technique,
+   not visuals) per the reference animation engine.
+   ========================================================= */
+
+.float-card{
+  animation: drift 7s ease-in-out infinite;
+  animation-delay: calc(var(--depth, 1) * -0.6s);
+}
+.fc-1{ animation-duration:8s; }
+.fc-2{ animation-duration:6.4s; }
+.fc-3{ animation-duration:7.6s; }
+.fc-4{ animation-duration:6.8s; }
+.fc-5{ animation-duration:9s; }
+
+@keyframes drift{
+  0%   { transform: translate3d(0,0,0) rotate(0deg); }
+  50%  { transform: translate3d(calc(var(--depth,1) * 6px), -18px, 0) rotate(1.2deg); }
+  100% { transform: translate3d(0,0,0) rotate(0deg); }
+}
+
+/* section reveal-on-scroll (fade + rise), driven by .is-visible toggled in JS */
+.reveal-section{
+  opacity:0;
+  transform: translateY(46px);
+  transition: opacity .9s cubic-bezier(.22,1,.36,1), transform .9s cubic-bezier(.22,1,.36,1);
+}
+.reveal-section.is-visible{
+  opacity:1;
+  transform:translateY(0);
+}
+
+/* staggered card reveal within a grid, class added progressively by JS */
+.repo-card, .chart-card, .ai-col, .health-row{
+  opacity:0; transform:translateY(24px) scale(0.98);
+  transition: opacity .6s cubic-bezier(.22,1,.36,1), transform .6s cubic-bezier(.22,1,.36,1);
+}
+.repo-card.is-in, .chart-card.is-in, .ai-col.is-in, .health-row.is-in{
+  opacity:1; transform:translateY(0) scale(1);
+}
+
+/* profile swap */
+.profile-content{
+  opacity:0; transform:translateY(14px);
+  transition: opacity .5s ease, transform .5s ease;
+}
+.profile-content:not(.hidden){ opacity:1; transform:translateY(0); }
+
+@keyframes spin{ to{ transform:rotate(360deg); } }
+
+@media (prefers-reduced-motion:reduce){
+  .float-card{ animation:none; }
+  .reveal-section, .repo-card, .chart-card, .ai-col, .health-row, .profile-content{
+    transition:none; opacity:1; transform:none;
+  }
+}

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GitInsight — AI Powered GitHub Portfolio Analyzer</title>
+<meta name="description" content="Analyze any GitHub profile with real GitHub data and AI-generated portfolio insights." />
+<link rel="icon" href="data:," />
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<link rel="stylesheet" href="css/style.css" />
+<link rel="stylesheet" href="css/animations.css" />
+</head>
+<body>
+
+<div class="noise-overlay" aria-hidden="true"></div>
+<canvas id="commit-graph" aria-hidden="true"></canvas>
+
+<!-- ============ HEADER ============ -->
+<header class="site-header" aria-label="Primary navigation">
+  <a href="#hero" class="brand">
+    <span class="brand-mark">&lt;/&gt;</span>
+    <span class="brand-name">GitInsight</span>
+  </a>
+  <nav class="site-nav" aria-label="Main menu">
+    <a href="#profile-section">Profile</a>
+    <a href="#repo-section">Repositories</a>
+    <a href="#analytics-section">Analytics</a>
+    <a href="#ai-section">AI Review</a>
+    <a href="#health-section">Health</a>
+  </nav>
+  <button class="theme-pill" id="statusPill" type="button">
+    <span class="dot"></span> <span id="statusPillText">Idle</span>
+  </button>
+</header>
+
+<!-- ============ CINEMATIC SCROLL STAGE ============ -->
+<section class="cinema-scroll" id="cinema" aria-label="GitInsight intro sequence">
+  <div class="stage">
+    <div class="world">
+      <div class="scenic-backdrop" aria-hidden="true"></div>
+      <div class="blue-shade" aria-hidden="true"></div>
+      <div class="bridge-layer" aria-hidden="true"><div class="bridge-rail"></div></div>
+      <div class="splitframe splitframe-left" aria-hidden="true"></div>
+      <div class="splitframe splitframe-right" aria-hidden="true"></div>
+      <article class="story-panel bridge-story">
+        <p class="story-kicker">01 / RIVER CROSSING</p><h2>Build a portfolio with a point of view.</h2>
+        <p>Every repository is a span between an idea and something people can use.</p>
+      </article>
+      <article class="story-panel bazaar-story">
+        <p class="story-kicker">02 / OPEN SOURCE</p><h2>Let your work tell its own story.</h2>
+        <p>Good documentation makes the useful details easy to find.</p><button type="button" class="story-pill">Open old town notes</button>
+      </article>
+
+      <!-- Hero -->
+      <section class="hero" id="hero">
+        <p class="hero-eyebrow">// analyze_profile.sh</p>
+        <h1 class="hero-title">
+          <span class="line">Turn a</span>
+          <span class="line accent">GitHub username</span>
+          <span class="line">into a portfolio story.</span>
+        </h1>
+        <p class="hero-subtitle">Real commits, real repos, real language stats — read by an AI reviewer and rendered as a living dashboard.</p>
+
+        <form class="search-console" id="searchForm" autocomplete="off">
+          <span class="console-prompt">gh~$</span>
+          <input type="text" id="usernameInput" placeholder="octocat" aria-label="GitHub username" required />
+          <button type="submit" id="analyzeBtn">
+            <i class="fa-solid fa-terminal"></i> Analyze
+          </button>
+        </form>
+        <p class="hero-hint" id="heroHint">Try: <button type="button" class="chip-btn" data-user="torvalds">torvalds</button> <button type="button" class="chip-btn" data-user="octocat">octocat</button></p>
+      </section>
+
+      <!-- Floating repo cards layer (parallax) -->
+      <div class="floating-layer" id="floatingLayer" aria-hidden="true">
+        <div class="float-card fc-1"><i class="fa-solid fa-code-branch"></i><span>128 repos</span></div>
+        <div class="float-card fc-2"><i class="fa-solid fa-star"></i><span>4.2k stars</span></div>
+        <div class="float-card fc-3"><i class="fa-brands fa-js"></i><span>JavaScript</span></div>
+        <div class="float-card fc-4"><i class="fa-solid fa-code-commit"></i><span>3,910 commits</span></div>
+        <div class="float-card fc-5"><i class="fa-brands fa-python"></i><span>Python</span></div>
+      </div>
+
+      <section class="sights-slider" id="sightsSlider" aria-label="Portfolio highlights">
+        <p class="story-kicker">03 / SELECTED SIGHTS</p>
+        <div class="sights-viewport"><div class="sights-track">
+          <article class="sight-card" tabindex="0"><span>01</span><h3>Real repositories</h3><p>Fresh public GitHub projects, sorted into one clear story.</p></article>
+          <article class="sight-card" tabindex="0"><span>02</span><h3>Language map</h3><p>See the technologies behind your strongest work.</p></article>
+          <article class="sight-card" tabindex="0"><span>03</span><h3>Portfolio health</h3><p>Spot missing context before a reviewer does.</p></article>
+          <article class="sight-card" tabindex="0"><span>04</span><h3>Activity signals</h3><p>Recent work, visualized from live GitHub data.</p></article>
+          <article class="sight-card" tabindex="0"><span>05</span><h3>AI perspective</h3><p>Practical next steps for a more legible portfolio.</p></article>
+        </div></div>
+        <div class="sights-controls"><button type="button" class="sight-nav" id="sightsPrev" aria-label="Previous highlight">←</button><button type="button" class="sight-nav" id="sightsNext" aria-label="Next highlight">→</button></div>
+      </section>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ LOADING STATE ============ -->
+<div class="loader-overlay" id="loaderOverlay">
+  <div class="loader-box">
+    <div class="loader-spinner"></div>
+    <p id="loaderText">Cloning profile data…</p>
+  </div>
+</div>
+
+<!-- ============ PROFILE SECTION ============ -->
+<section class="reveal-section" id="profile-section" aria-label="GitHub profile overview">
+  <div class="section-head">
+    <span class="section-tag">01 · Profile</span>
+    <h2>Who we're looking at</h2>
+  </div>
+  <div class="profile-card glass" id="profileCard">
+    <div class="profile-empty" id="profileEmpty">
+      <i class="fa-solid fa-user-astronaut"></i>
+      <p>Search a username above to pull their real GitHub profile.</p>
+    </div>
+    <div class="profile-content hidden" id="profileContent">
+      <img id="pAvatar" class="profile-avatar" src="" alt="" />
+      <div class="profile-meta">
+        <h3 id="pName"></h3>
+        <p class="profile-handle" id="pLogin"></p>
+        <p class="profile-bio" id="pBio"></p>
+        <div class="profile-attrs">
+          <span><i class="fa-solid fa-building"></i> <span id="pCompany">—</span></span>
+          <span><i class="fa-solid fa-location-dot"></i> <span id="pLocation">—</span></span>
+          <span><i class="fa-solid fa-calendar"></i> <span id="pCreated">—</span></span>
+        </div>
+      </div>
+      <div class="profile-stats">
+        <div class="stat-block"><strong id="pFollowers">0</strong><span>Followers</span></div>
+        <div class="stat-block"><strong id="pFollowing">0</strong><span>Following</span></div>
+        <div class="stat-block"><strong id="pRepos">0</strong><span>Public Repos</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REPOSITORY SECTION ============ -->
+<section class="reveal-section" id="repo-section" aria-label="Repository dashboard">
+  <div class="section-head">
+    <span class="section-tag">02 · Repositories</span>
+    <h2>Repository dashboard</h2>
+  </div>
+  <div class="repo-controls">
+    <div class="search-box">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="repoSearch" placeholder="Filter repositories by name…" />
+    </div>
+    <select id="langFilter">
+      <option value="">All languages</option>
+    </select>
+  </div>
+  <div class="repo-grid" id="repoGrid">
+    <p class="empty-note">Repositories will appear here after analysis.</p>
+  </div>
+</section>
+
+<!-- ============ ANALYTICS SECTION ============ -->
+<section class="reveal-section" id="analytics-section" aria-label="Language and activity analytics">
+  <div class="section-head">
+    <span class="section-tag">03 · Analytics</span>
+    <h2>Language &amp; activity analytics</h2>
+  </div>
+  <div class="analytics-grid">
+    <div class="chart-card glass">
+      <h4>Most used languages</h4>
+      <canvas id="languageChart"></canvas>
+    </div>
+    <div class="chart-card glass">
+      <h4>Stars vs Forks (top repos)</h4>
+      <canvas id="starsForksChart"></canvas>
+    </div>
+    <div class="chart-card glass wide">
+      <h4>Recent commit activity</h4>
+      <canvas id="activityChart"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ============ AI REVIEW SECTION ============ -->
+<section class="reveal-section" id="ai-section" aria-label="AI generated portfolio review">
+  <div class="section-head">
+    <span class="section-tag">04 · AI Review</span>
+    <h2>What the AI reviewer thinks</h2>
+  </div>
+  <div class="ai-grid">
+    <div class="ai-score glass">
+      <svg viewBox="0 0 120 120" class="score-ring">
+        <circle cx="60" cy="60" r="52" class="ring-bg"></circle>
+        <circle cx="60" cy="60" r="52" class="ring-fg" id="scoreRing"></circle>
+      </svg>
+      <div class="score-number"><span id="scoreValue">--</span><small>/100</small></div>
+      <p>Portfolio Score</p>
+    </div>
+    <div class="ai-columns">
+      <div class="ai-col glass">
+        <h4><i class="fa-solid fa-circle-check"></i> Strengths</h4>
+        <ul id="strengthsList"><li class="placeholder">Run an analysis to generate insights.</li></ul>
+      </div>
+      <div class="ai-col glass">
+        <h4><i class="fa-solid fa-triangle-exclamation"></i> Weaknesses</h4>
+        <ul id="weaknessesList"><li class="placeholder">—</li></ul>
+      </div>
+      <div class="ai-col glass">
+        <h4><i class="fa-solid fa-lightbulb"></i> Suggestions</h4>
+        <ul id="suggestionsList"><li class="placeholder">—</li></ul>
+      </div>
+      <div class="ai-col glass">
+        <h4><i class="fa-solid fa-puzzle-piece"></i> Missing skills</h4>
+        <ul id="missingSkillsList"><li class="placeholder">—</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REPOSITORY HEALTH ============ -->
+<section class="reveal-section" id="health-section" aria-label="Repository health checks">
+  <div class="section-head">
+    <span class="section-tag">05 · Repository health</span>
+    <h2>Health checks per repository</h2>
+  </div>
+  <div class="health-list" id="healthList">
+    <p class="empty-note">Health scores will populate after analysis.</p>
+  </div>
+</section>
+
+<!-- ============ FINAL CTA ============ -->
+<section class="final-cta">
+  <div class="cta-inner glass">
+    <h2>Your GitHub already tells a story.</h2>
+    <p>GitInsight just reads it out loud.</p>
+    <button class="chip-btn big" id="ctaScrollTop"><i class="fa-solid fa-arrow-up"></i> Analyze another profile</button>
+  </div>
+  <footer class="site-footer">
+    <p>Built with the official GitHub REST API · Chart.js · vanilla JS · PHP 8 · MySQL</p>
+  </footer>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="js/animations.js" defer></script>
+<script src="js/charts.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/sights.js" defer></script>
+</body>
+</html>
